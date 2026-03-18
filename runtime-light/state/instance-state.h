@@ -121,6 +121,7 @@ struct InstanceState final : vk::not_copyable {
   ErrorHandlingState error_handling_instance_state;
   KmlInstanceState kml_instance_state;
 
+  uint32_t ignore_user_abort_level{};
   list<kphp::coro::task<>> shutdown_functions;
 
 private:

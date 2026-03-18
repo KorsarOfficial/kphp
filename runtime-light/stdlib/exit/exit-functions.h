@@ -10,12 +10,18 @@
 #include "runtime-light/coroutine/task.h"
 #include "runtime-light/k2-platform/k2-api.h"
 #include "runtime-light/state/instance-state.h"
-#include "runtime-light/stdlib/fork/fork-functions.h"
 #include "runtime-light/stdlib/output/output-state.h"
 
-inline kphp::coro::task<> f$exit(mixed v = 0) noexcept { // TODO: make it synchronous
-  auto& instance_st{InstanceState::get()};
+namespace kphp::system {
 
+inline auto exit(int32_t exit_code) noexcept -> kphp::coro::task<> {
+  co_await InstanceState::get().run_instance_epilogue();
+  k2::exit(exit_code);
+}
+
+} // namespace kphp::system
+
+inline kphp::coro::task<> f$exit(mixed v = 0) noexcept { // TODO: make it synchronous
   int64_t exit_code{};
   if (v.is_string()) {
     OutputInstanceState::get().output_buffers.current_buffer().get() << v;
@@ -25,8 +31,7 @@ inline kphp::coro::task<> f$exit(mixed v = 0) noexcept { // TODO: make it synchr
   } else {
     exit_code = 1;
   }
-  co_await kphp::forks::id_managed(instance_st.run_instance_epilogue());
-  k2::exit(static_cast<int32_t>(exit_code));
+  co_await kphp::system::exit(static_cast<int32_t>(exit_code));
 }
 
 inline kphp::coro::task<> f$die(mixed v = 0) noexcept {

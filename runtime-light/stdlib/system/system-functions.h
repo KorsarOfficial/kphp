@@ -32,6 +32,7 @@
 #include "runtime-light/k2-platform/k2-api.h"
 #include "runtime-light/state/component-state.h"
 #include "runtime-light/state/image-state.h"
+#include "runtime-light/state/instance-state.h"
 #include "runtime-light/stdlib/diagnostics/contextual-logger.h"
 #include "runtime-light/stdlib/diagnostics/logs.h"
 #include "runtime-light/stdlib/fork/fork-functions.h"
@@ -256,3 +257,16 @@ inline string f$get_kphp_cluster_name() noexcept {
 }
 
 inline void f$kphp_turn_on_host_tag_in_inner_statshouse_metrics_toggle() noexcept {}
+
+inline int64_t f$ignore_user_abort([[maybe_unused]] Optional<bool> enable) noexcept {
+  // TODO replace with not dummy implementation
+  auto& instance_st{InstanceState::get()};
+  if (enable.is_null()) {
+    return instance_st.ignore_user_abort_level;
+  } else if (enable.val()) {
+    return instance_st.ignore_user_abort_level++;
+  } else {
+    const auto prev{instance_st.ignore_user_abort_level > 0 ? instance_st.ignore_user_abort_level-- : 0};
+    return prev;
+  }
+}
